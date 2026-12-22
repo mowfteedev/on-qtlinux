@@ -1,6 +1,6 @@
 # Quản Trị Hệ Thống Trên Nền Tảng Linux (FE6092)
 
-Tài liệu ôn tập thực hành môn Quản trị Linux, bám sát các nội dung trọng tâm.
+Tài liệu ôn tập và script thực hành môn Quản trị Linux trên nền tảng Samba AD DC (DC01 + Client2).
 
 ---
 
@@ -10,7 +10,21 @@ Tài liệu ôn tập thực hành môn Quản trị Linux, bám sát các nội
 
 ---
 
-## Danh Mục Nội Dung
+## Script Thực Hành (chạy trên DC01)
+
+Chạy bằng `bash sh/<ten>.sh` (hoặc `./sh/<ten>.sh`). Không dùng `sh`. Mỗi script đều có bản diễn tập `<ten>-demo.sh` đi kèm.
+
+| Script | Công dụng |
+| :--- | :--- |
+| [sh/join.sh](sh/join.sh) | Tạo user/group miền (`gv`, `sv`, `gv1`, `gv2`, `sv1`, `sv2`) và in lệnh join miền cho Client2. |
+| [sh/dhcp.sh](sh/dhcp.sh) | Cấu hình `isc-dhcp-server` (lease time, range, fixed/deny MAC). |
+| [sh/dns.sh](sh/dns.sh) | Tạo forward zone, bản ghi `A` (`www` & `@`), reverse zone `10.in-addr.arpa` và `PTR`. |
+| [sh/web.sh](sh/web.sh) | Tạo Apache2 Virtual Hosts kèm thư mục con tuỳ chọn (`en`, `vn`, ...). |
+| [sh/perm.sh](sh/perm.sh) | Phân quyền `/srv/share` (Mode `1`: `chown` + user cục bộ; Mode `2`: `chmod` octal từng mục). |
+
+---
+
+## Danh Mục Lý Thuyết
 
 1. [01-giao-dien-mang.md](docs/01-giao-dien-mang.md): Thay đổi giao diện mạng (Netplan tĩnh).
 2. [02-vao-mien.md](docs/02-vao-mien.md): Cấu hình Client tham gia vào miền Active Directory.
@@ -29,17 +43,3 @@ Tài liệu ôn tập thực hành môn Quản trị Linux, bám sát các nội
 * [configs/dhcpd.conf](configs/dhcpd.conf): File cấu hình DHCP Server mẫu.
 * [configs/vhost-apache.conf](configs/vhost-apache.conf): File Virtual Hosts Apache2 mẫu.
 * [configs/samba-share.conf](configs/samba-share.conf): Cấu hình chia sẻ Samba mẫu.
-
----
-
-## Đề Thi Thực Tế & Lời Giải Chi Tiết
-
-* [template/vi-du-01.md](template/vi-du-01.md): **Đề thi số 01 (MÃ ĐỀ 4)** - Linux Client Join Domain, DHCP dải 100-200 + chặn MAC, Phân quyền thư mục `/srv/share/{GV,SV}`.
-* [template/vi-du-02.md](template/vi-du-02.md): **Đề thi số 02 (MÃ ĐỀ 3)** - Linux Client Join Domain, DNS 3 Zone xuôi/ngược, Apache Virtual Hosts kèm 2 thư mục con `en` và `vn`.
-* [template/vi-du-03.md](template/vi-du-03.md): **Đề thi số 03 (MÃ ĐỀ 2)** - Linux Client Join Domain, DHCP dải 10-100 + gán cố định IP `10.0.0.5` cho MAC `11:11:11:11:11:11`, Ma trận phân quyền `chmod 765 / 750 / -R 671 / 755`.
-
----
-
-## Script Hỗ Trợ Kiểm Tra
-
-* [scripts/check-dc01.sh](scripts/check-dc01.sh): Script kiểm tra trạng thái dịch vụ trên máy chủ DC01.
