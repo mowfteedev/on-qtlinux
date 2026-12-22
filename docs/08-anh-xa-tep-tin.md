@@ -1,55 +1,35 @@
-# 08. Chia Sẻ Thư Mục Qua Mạng Samba Và Ánh Xạ Từ Client
+# 08. Chia Sẻ & Ánh Xạ Samba
 
-Tài liệu chi tiết theo nguyên mẫu giáo trình trang 20 và 21 về chia sẻ thư mục qua giao thức SMB/CIFS và ánh xạ từ máy trạm.
-
----
-
-## 1. Cấu hình chia sẻ trong `/etc/samba/smb.conf` (Trang 20)
-
-Thêm khối cấu hình vào cuối file `/etc/samba/smb.conf`:
-
+## [DC01]
+Thêm vào cuối `/etc/samba/smb.conf`:
 ```ini
-[share]                                        # SỬA: Tên thư mục chia sẻ hiển thị qua mạng
+[share]
    comment = Thu muc chia se chung cho GV va SV
-   path = /srv/share                           # SỬA: Đường dẫn thư mục cục bộ chia sẻ
-   read only = no                              # SỬA: no là cho phép ghi, yes là chỉ cho đọc
+   path = /srv/share
+   read only = no
    browsable = yes
-   guest ok = yes                              # SỬA: yes là cho phép khách truy cập không cần pass
+   guest ok = yes
    create mask = 0775
    directory mask = 0775
 ```
 
-### Khởi động lại dịch vụ Samba Daemon (Trang 20)
 ```bash
-# Trên máy chủ Samba AD DC
 sudo systemctl restart samba-ad-dc
-
-# (Hoặc nếu là máy chủ Samba độc lập)
-sudo systemctl restart smbd
-sudo systemctl restart nmbd
 ```
 
----
-
-## 2. Ánh xạ (Mount) trên máy trạm Linux (Trang 20)
-
+## [CLIENT2]
 ```bash
-# Tạo thư mục điểm gắn kết
-sudo mkdir -p /mnt/share                       # SỬA: Đường dẫn thư mục mount trên máy trạm
+sudo mkdir -p /mnt/share
+sudo mount //10.0.0.2/share /mnt/share -o user=administrator,pass=Dhcnhn1
+```
 
-# Gắn kết (Mount) thư mục mạng bằng tài khoản quản trị
-sudo mount //10.0.0.2/share /mnt/share -o user=administrator,pass=Dhcnhn1   # SỬA: IP, tên share, user và pass
-
-# Kiểm tra thư mục sau khi mount
+## [CHECK - CLIENT2]
+```bash
 ls -la /mnt/share
 df -h | grep share
-
-# Hủy gắn kết (Umount - Trang 20)
-sudo umount //10.0.0.2/share -vA
 ```
 
----
-
-## 3. Ánh xạ trên máy trạm Windows Client1
-* **Truy cập nhanh:** Nhấn `Win + R` $\rightarrow$ gõ: `\\10.0.0.2\share` .
-* **Map Network Drive:** Vào **This PC** $\rightarrow$ chọn **Map network drive** $\rightarrow$ chọn ổ `Z:` $\rightarrow$ Folder: `\\10.0.0.2\share`.
+Hủy mount:
+```bash
+sudo umount //10.0.0.2/share -vA
+```

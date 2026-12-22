@@ -1,49 +1,39 @@
-# 02. Cấu Hình Máy Trạm Tham Gia Vào Miền (Join Domain)
+# 02. Tham Gia Miền (Join Domain)
 
-Hướng dẫn cấu hình máy trạm Windows Client1 và Linux Client2 gia nhập miền `dhcnhn.com`.
+Script: `bash sh/join.sh` (demo: `bash sh/join-demo.sh`)
 
----
-
-## 1. Kiểm tra kết nối trước khi vào miền
-* Cả hai máy trạm bắt buộc phải trỏ DNS chính về IP của máy chủ DC01: `10.0.0.2`.
-* Kiểm tra phân giải tên miền:
-  ```bash
-  ping dhcnhn.com             # SỬA: Tên miền theo yêu cầu đề bài
-  ```
-  Kết quả phải trả về phản hồi từ IP `10.0.0.2` (DC01).
-
----
-
-## 2. Máy trạm Windows Client1 tham gia miền
-1. Nhấn `Win + R`, nhập `sysdm.cpl` và nhấn Enter.
-2. Tại tab **Computer Name**, chọn nút **Change...**
-3. Tại mục **Member of**, tích chọn **Domain**, nhập: `dhcnhn.com` .
-4. Nhập thông tin tài khoản quản trị miền:
-   * Username: `administrator` (hoặc `dhcnhn\administrator`)
-   * Password: `Dhcnhn1` 
-5. Khởi động lại máy tính $\rightarrow$ Đăng nhập bằng tài khoản miền: `dhcnhn\gv1`.
-
----
-
-## 3. Máy trạm Linux Client2 (Ubuntu Desktop) tham gia miền (Trang 9)
-
+## [DC01]
 ```bash
-# 1. Cài đặt các gói phần mềm
-sudo apt update
+command -v samba-tool && systemctl is-active samba-ad-dc
+sudo samba-tool user create gv1 Giangvien1
+sudo samba-tool user create gv2 Giangvien2
+sudo samba-tool user create sv1 Sinhvien1
+sudo samba-tool user create sv2 Sinhvien2
+sudo samba-tool group add gv
+sudo samba-tool group add sv
+sudo samba-tool group addmembers gv gv1
+sudo samba-tool group addmembers gv gv2
+sudo samba-tool group addmembers sv sv1
+sudo samba-tool group addmembers sv sv2
+```
+
+## [CHECK - DC01]
+```bash
+sudo samba-tool group listmembers gv
+sudo samba-tool group listmembers sv
+```
+
+## [CLIENT2]
+*(Đảm bảo Client2 đã cấu hình Netplan trỏ DNS về `10.0.0.2` và `ping -c 2 dhcnhn.com` thông)*
+```bash
 sudo apt install -y sssd sssd-tools realmd adcli
-
-# 2. Bật PAM tự động tạo thư mục home khi người dùng miền đăng nhập lần đầu
 echo "session optional pam_mkhomedir.so skel=/etc/skel umask=0077" | sudo tee -a /etc/pam.d/common-session
-
-# 3. Cho phép người dùng miền đăng nhập trong /etc/security/group.conf
 echo "* ; * ; * ; Al0000-2400 ; domain users" | sudo tee -a /etc/security/group.conf
+sudo realm -v join dhcnhn.com -U administrator
+```
 
-# 4. Quét và tham gia miền
-sudo realm discover dhcnhn.com                          # SỬA: Tên miền cần quét
-sudo realm -v join dhcnhn.com -U administrator          # SỬA: Tên miền và user quản trị
-
-# 5. Kiểm tra kết quả
+## [CHECK - CLIENT2]
+```bash
 realm list
-id gv1@dhcnhn.com                                       # SỬA: Tên user kiểm tra
-su - gv1@dhcnhn.com
+id gv1@dhcnhn.com
 ```

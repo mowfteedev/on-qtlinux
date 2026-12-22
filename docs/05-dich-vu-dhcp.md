@@ -1,80 +1,56 @@
-# 05. Triển Khai Dịch Vụ Cấp Phát Địa Chỉ IP (DHCP)
+# 05. Dịch Vụ DHCP (`isc-dhcp-server`)
 
-Tài liệu chi tiết theo nguyên mẫu giáo trình trang 14-17 về cài đặt, cấu hình dải cấp phát, cấp cố định theo MAC và bộ lọc DHCP.
+Script: `bash sh/dhcp.sh` (demo: `bash sh/dhcp-demo.sh`)
 
----
+Quy đổi thời gian thuê: `15m = 900`, `5m = 300`, `1.1d = 95040`, `1.5d = 129600`.
 
-## 1. Cài đặt và khai báo Interface (Trang 14)
+## [DC01]
 ```bash
-# Cài đặt dịch vụ
-sudo apt install isc-dhcp-server -y
-dpkg -l isc-dhcp-server
-
-# Khai báo card mạng lắng nghe trong /etc/default/isc-dhcp-server
-sudo sed -i 's/INTERFACESv4=.*/INTERFACESv4="ens33"/' /etc/default/isc-dhcp-server   # SỬA: Tên card mạng thực tế
+sudo apt install -y isc-dhcp-server
+sudo sed -i 's/^INTERFACESv4=.*/INTERFACESv4="ens33"/' /etc/default/isc-dhcp-server
 ```
 
----
-
-## 2. File cấu hình `/etc/dhcp/dhcpd.conf` (Trang 14 & 15)
-
-Thêm cấu hình vào cuối file `/etc/dhcp/dhcpd.conf`:
-
+File `/etc/dhcp/dhcpd.conf`:
 ```text
-# Quy đổi thời gian thuê thường gặp trong đề thi:
-# 15 phút = 15 * 60 = 900 giây (mặc định)
-# 1,1 ngày = 1.1 * 86400 = 95040 giây (tối đa)
-default-lease-time 900;                       # SỬA: Thời gian thuê mặc định (giây)
-max-lease-time 95040;                         # SỬA: Thời gian thuê tối đa (giây)
+default-lease-time 900;
+max-lease-time 95040;
 authoritative;
 
 subnet 10.0.0.0 netmask 255.0.0.0 {
     option routers 10.0.0.254;
     option subnet-mask 255.0.0.0;
-    option domain-name "dhcnhn.com";           # SỬA: Tên miền
+    option domain-name "dhcnhn.com";
     option domain-name-servers 10.0.0.2;
-    
-    # 1. Dải cấp động cho sinh viên
-    range 10.0.0.100 10.0.0.200;               # SỬA: Start IP và End IP của dải cấp động
+    range 10.0.0.100 10.0.0.200;
+}
 
-    # 2. DHCP gán cố định (Reservation) theo địa chỉ MAC
-    host may-giang-vien {
-        hardware ethernet 00:0c:29:aa:bb:cc;  # SỬA: Địa chỉ MAC card mạng của máy GV
-        fixed-address 10.0.0.5;                # SỬA: Địa chỉ IP cố định cần cấp
-    }
+# Tùy chọn: gán cứng theo MAC
+host may-co-dinh {
+    hardware ethernet 11:11:11:11:11:11;
+    fixed-address 10.0.0.5;
+}
 
-    # 3. Bộ lọc từ chối cấp IP (Deny booting - Trang 15)
-    host may-bi-chan {
-        hardware ethernet 22:22:22:22:22:22;  # SỬA: Địa chỉ MAC cần từ chối cấp phát
-        deny booting;
-    }
+# Tùy chọn: chặn cấp theo MAC
+host may-bi-chan {
+    hardware ethernet 22:22:22:22:22:22;
+    deny booting;
 }
 ```
 
----
-
-## 3. Lệnh kiểm tra cú pháp và điều khiển dịch vụ (Trang 14 & 15)
+Kiểm tra cú pháp & khởi động lại:
 ```bash
-# Kiểm tra cú pháp tập tin cấu hình DHCP
 sudo dhcpd -t -cf /etc/dhcp/dhcpd.conf
-
-# Điều khiển dịch vụ
 sudo systemctl restart isc-dhcp-server
-sudo systemctl status isc-dhcp-server
 ```
 
----
+## [CHECK - DC01]
+```bash
+grep '^INTERFACESv4=' /etc/default/isc-dhcp-server
+cat /etc/dhcp/dhcpd.conf
+systemctl is-active isc-dhcp-server
+```
 
-## 4. Giải phóng và xin cấp lại IP từ máy Client (Trang 15)
-* **Trên Linux Client:**
-  ```bash
-  sudo dhclient -r                            # Giải phóng địa chỉ IP hiện tại
-  sudo dhclient                               # Xin cấp lại địa chỉ IP từ DHCP Server
-  ip a
-  ```
-* **Trên Windows Client:**
-  ```cmd
-  ipconfig /release
-  ipconfig /renew
-  ipconfig /all
-  ```
+## [CHECK - CLIENT2]
+```bash
+sudo dhclient -r && sudo dhclient && ip -4 a
+```
