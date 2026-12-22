@@ -1,45 +1,43 @@
-# Quản Trị Hệ Thống Trên Nền Tảng Linux (FE6092)
+# Cấu hình môi trường mạng trên VMware Workstation
 
-Tài liệu ôn tập và script thực hành môn Quản trị Linux trên nền tảng Samba AD DC (DC01 + Client2).
-
----
-
-## Cấu Hình Môi Trường Ban Đầu
-
-* [setup.md](setup.md): Hướng dẫn cấu hình card mạng ảo VMnet8 trên VMware Workstation.
+Tài liệu hướng dẫn thiết lập card mạng ảo `VMnet8 (NAT)` trên VMware Workstation trước khi khởi động các máy ảo.
 
 ---
 
-## Script Thực Hành (chạy trên DC01)
-
-Chạy bằng `bash sh/<ten>.sh` (hoặc `./sh/<ten>.sh`). Không dùng `sh`. Mỗi script đều có bản diễn tập `<ten>-demo.sh` đi kèm.
-
-| Script | Công dụng |
-| :--- | :--- |
-| [sh/join.sh](sh/join.sh) | Tạo user/group miền (`gv`, `sv`, `gv1`, `gv2`, `sv1`, `sv2`) và in lệnh join miền cho Client2. |
-| [sh/dhcp.sh](sh/dhcp.sh) | Cấu hình `isc-dhcp-server` (lease time, range, fixed/deny MAC). |
-| [sh/dns.sh](sh/dns.sh) | Tạo forward zone, bản ghi `A` (`www` & `@`), reverse zone `10.in-addr.arpa` và `PTR`. |
-| [sh/web.sh](sh/web.sh) | Tạo Apache2 Virtual Hosts kèm thư mục con tuỳ chọn (`en`, `vn`, ...). |
-| [sh/perm.sh](sh/perm.sh) | Phân quyền `/srv/share` (Mode `1`: `chown` + user cục bộ; Mode `2`: `chmod` octal từng mục). |
+## 1. Mục đích cấu hình
+* Đưa toàn bộ các máy ảo về chung dải mạng nội bộ `10.0.0.0/8` theo yêu cầu bài thực hành.
+* Đặt Gateway mặc định `10.0.0.254` để máy chủ và máy trạm kết nối Internet qua NAT.
+* Vô hiệu hóa dịch vụ DHCP mặc định của VMware để tránh xung đột với dịch vụ DHCP do máy chủ DC01 cung cấp.
 
 ---
 
-## Danh Mục Lý Thuyết
+## 2. Các bước thực hiện
 
-1. [01-giao-dien-mang.md](docs/01-giao-dien-mang.md): Thay đổi giao diện mạng (Netplan tĩnh).
-2. [02-vao-mien.md](docs/02-vao-mien.md): Cấu hình Client tham gia vào miền Active Directory.
-3. [03-tai-khoan-mien-va-cuc-bo.md](docs/03-tai-khoan-mien-va-cuc-bo.md): Quản trị tài khoản trong miền và tài khoản cục bộ.
-4. [04-dich-vu-dns.md](docs/04-dich-vu-dns.md): Cấu hình dịch vụ DNS phân giải tên miền.
-5. [05-dich-vu-dhcp.md](docs/05-dich-vu-dhcp.md): Triển khai dịch vụ cấp phát địa chỉ IP (DHCP).
-6. [06-dich-vu-web.md](docs/06-dich-vu-web.md): Triển khai máy chủ Web ảo (Apache2 Virtual Hosts).
-7. [07-quyen-so-huu-va-tep-tin.md](docs/07-quyen-so-huu-va-tep-tin.md): Phân quyền và quyền sở hữu tập tin, thư mục.
-8. [08-anh-xa-tep-tin.md](docs/08-anh-xa-tep-tin.md): Chia sẻ thư mục qua mạng bằng Samba và ánh xạ từ Client.
+### Bước 1: Mở Virtual Network Editor
+1. Trên thanh công cụ VMware Workstation, chọn **Edit** $\rightarrow$ **Virtual Network Editor...**
+2. Nếu xuất hiện nút **Change Settings** (yêu cầu quyền Administrator) ở góc dưới bên phải, click vào nút này để cấp quyền chỉnh sửa.
+
+### Bước 2: Thiết lập thông số cho VMnet8
+1. Chọn card mạng **VMnet8** (Type: NAT).
+2. Tại mục **Subnet IP**, điền: `10.0.0.0`.
+3. Tại mục **Subnet mask**, điền: `255.0.0.0`.
+
+### Bước 3: Đổi Gateway IP
+1. Click vào nút **NAT Settings...**
+2. Tại ô **Gateway IP**, chỉnh sửa thành: `10.0.0.254`.
+3. Click **OK** để quay lại màn hình trước.
+
+### Bước 4: Tắt DHCP của VMware
+1. Tại giao diện chính của Virtual Network Editor, tìm dòng:
+   `Use local DHCP service to distribute IP address to VMs`
+2. **Bỏ tích chọn** (uncheck) ô này.
+
+### Bước 5: Lưu cấu hình
+1. Click **Apply** và click **OK** để hoàn tất cấu hình.
 
 ---
 
-## File Cấu Hình Mẫu
-
-* [configs/01-netplan.yaml](configs/01-netplan.yaml): File Netplan tĩnh mẫu.
-* [configs/dhcpd.conf](configs/dhcpd.conf): File cấu hình DHCP Server mẫu.
-* [configs/vhost-apache.conf](configs/vhost-apache.conf): File Virtual Hosts Apache2 mẫu.
-* [configs/samba-share.conf](configs/samba-share.conf): Cấu hình chia sẻ Samba mẫu.
+## 3. Gán card mạng cho máy ảo
+Vào phần **Settings** của từng máy ảo (DC01, Client1, Client2):
+* Chọn mục **Network Adapter**.
+* Đảm bảo đã chọn **NAT** (hoặc chọn **Custom: Specific virtual network** $\rightarrow$ chọn `VMnet8`).
