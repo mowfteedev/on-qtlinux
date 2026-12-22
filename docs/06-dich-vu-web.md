@@ -1,8 +1,6 @@
 # 06. Dịch Vụ Web (Apache2 Virtual Hosts)
 
-Script: `bash sh/web.sh` (demo: `bash sh/web-demo.sh`)
-
-*(Yêu cầu làm `dns.sh` trước để phân giải tên miền về `10.0.0.2`.)*
+*(Yêu cầu cấu hình DNS trước để phân giải tên miền về `10.0.0.2`.)*
 
 ## [DC01]
 ```bash

@@ -1,7 +1,5 @@
 # 07. Phân Quyền & Sở Hữu (`/srv/share`)
 
-Script: `bash sh/perm.sh` (demo: `bash sh/perm-demo.sh`)
-
 ## Mode 1: User cục bộ + `chown`
 ```bash
 sudo addgroup gv

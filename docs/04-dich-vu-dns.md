@@ -1,7 +1,5 @@
 # 04. Dịch Vụ DNS (`samba-tool dns`)
 
-Script: `bash sh/dns.sh` (demo: `bash sh/dns-demo.sh`)
-
 ## [DC01]
 ```bash
 sudo samba-tool dns zonecreate dc01.dhcnhn.com googlehaui.com -U administrator

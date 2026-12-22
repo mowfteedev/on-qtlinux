@@ -1,7 +1,5 @@
 # 05. Dịch Vụ DHCP (`isc-dhcp-server`)
 
-Script: `bash sh/dhcp.sh` (demo: `bash sh/dhcp-demo.sh`)
-
 Quy đổi thời gian thuê: `15m = 900`, `5m = 300`, `1.1d = 95040`, `1.5d = 129600`.
 
 ## [DC01]

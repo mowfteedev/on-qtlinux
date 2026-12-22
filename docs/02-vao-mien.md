@@ -1,7 +1,5 @@
 # 02. Tham Gia Miền (Join Domain)
 
-Script: `bash sh/join.sh` (demo: `bash sh/join-demo.sh`)
-
 ## [DC01]
 ```bash
 command -v samba-tool && systemctl is-active samba-ad-dc
